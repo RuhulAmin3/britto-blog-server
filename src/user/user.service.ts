@@ -97,6 +97,7 @@ export class UserService {
     // Hash password if it's being updated
     if (updateUserDto.password) {
       const hashedPassword = await bcrypt.hash(updateUserDto.password, 10);
+
       updateUserDto = {
         ...updateUserDto,
         password: hashedPassword,
