@@ -11,5 +11,9 @@ export class CreateCategoryDto {
 
   @IsOptional()
   @IsBoolean()
-  isActive?: boolean;
+  isActive: boolean = true;
+
+  @IsOptional()
+  @IsString()
+  metaTitle?: string;
 }

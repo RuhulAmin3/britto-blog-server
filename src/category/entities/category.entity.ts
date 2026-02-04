@@ -20,6 +20,12 @@ export class Category {
   @Column({ default: true })
   isActive: boolean;
 
+  @Column({ unique: true })
+  slug: string;
+
+  @Column({ nullable: true })
+  metaTitle: string;
+
   @CreateDateColumn()
   created_at: Date;
 

@@ -5,53 +5,57 @@ import {
 } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
-import { Repository } from 'typeorm';
-import { Category } from './entities/category.entity';
-import { InjectRepository } from '@nestjs/typeorm';
+import { CategoryRepository } from './category.repository';
+import defaultSlugify from 'slugify';
 
 @Injectable()
 export class CategoryService {
-  constructor(
-    @InjectRepository(Category)
-    private readonly categoryRepository: Repository<Category>,
-  ) {}
+  constructor(private readonly categoryRepository: CategoryRepository) {}
 
-  async create(createCategoryDto: CreateCategoryDto) {
-    const isCategoryExist = await this.categoryRepository.findOneBy({
-      name: createCategoryDto.name,
-    });
+  async createCategory(createCategoryDto: CreateCategoryDto) {
+    const slug = defaultSlugify(createCategoryDto.name, { lower: true });
 
+    // Check if category with same name exists
+    const isCategoryExist = await this.categoryRepository.findByName(
+      createCategoryDto.name,
+    );
     if (isCategoryExist) {
       throw new BadRequestException('Category already exists with this name');
     }
 
-    const category = this.categoryRepository.create(createCategoryDto);
-    return await this.categoryRepository.save(category);
+    // Check if category with same slug exists
+    const isSlugExist = await this.categoryRepository.findBySlug(slug);
+    if (isSlugExist) {
+      throw new BadRequestException('Category slug already exists');
+    }
+
+    const categoryData = {
+      ...createCategoryDto,
+      slug,
+    };
+
+    return await this.categoryRepository.create(categoryData as any);
   }
 
-  async findAll() {
-    return await this.categoryRepository.find();
+  async findAllCategories() {
+    return await this.categoryRepository.findAll();
   }
 
-  async findOne(id: number) {
-    const category = await this.categoryRepository.findOneBy({ id });
+  async findOneCategory(id: number) {
+    const category = await this.categoryRepository.findOneById(id);
     if (!category) {
       throw new NotFoundException('Category not found');
     }
     return category;
   }
 
-  async update(id: number, updateCategoryDto: UpdateCategoryDto) {
-    const category = await this.findOne(id);
-    const updatedCategory = this.categoryRepository.merge(
-      category,
-      updateCategoryDto,
-    );
-    return await this.categoryRepository.save(updatedCategory);
+  async updateCategory(id: number, updateCategoryDto: UpdateCategoryDto) {
+    const category = await this.findOneCategory(id);
+    return await this.categoryRepository.update(category, updateCategoryDto);
   }
 
-  async remove(id: number) {
-    const category = await this.findOne(id);
+  async removeCategory(id: number) {
+    const category = await this.findOneCategory(id);
     return await this.categoryRepository.remove(category);
   }
 }
