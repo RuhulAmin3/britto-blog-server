@@ -1,5 +1,27 @@
 version: '3.8'
 services:
+  app:
+    build:
+      context: .
+      target: development
+    command: npm run start:dev
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      PORT: 3000
+    depends_on:
+      - db
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    networks:
+      - nest-network
+
   db:
     image: postgres:15-alpine
     restart: always
@@ -11,6 +33,14 @@ services:
       - "${DB_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - nest-network
 
 volumes:
   postgres_data:
+
+
+networks:
+  nest-network:
+
+
