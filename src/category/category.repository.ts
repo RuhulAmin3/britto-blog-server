@@ -21,7 +21,7 @@ export class CategoryRepository {
     return await this.repository.find();
   }
 
-  async findOneById(id: number): Promise<Category | null> {
+  async findOneById(id: string): Promise<Category | null> {
     return await this.repository.findOneBy({ id });
   }
 

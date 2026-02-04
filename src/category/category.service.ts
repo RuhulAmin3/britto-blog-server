@@ -19,6 +19,7 @@ export class CategoryService {
     const isCategoryExist = await this.categoryRepository.findByName(
       createCategoryDto.name,
     );
+
     if (isCategoryExist) {
       throw new BadRequestException('Category already exists with this name');
     }
@@ -33,7 +34,6 @@ export class CategoryService {
       ...createCategoryDto,
       slug,
     };
-
     return await this.categoryRepository.create(categoryData as any);
   }
 
@@ -41,7 +41,7 @@ export class CategoryService {
     return await this.categoryRepository.findAll();
   }
 
-  async findOneCategory(id: number) {
+  async findOneCategory(id: string) {
     const category = await this.categoryRepository.findOneById(id);
     if (!category) {
       throw new NotFoundException('Category not found');
@@ -49,12 +49,29 @@ export class CategoryService {
     return category;
   }
 
-  async updateCategory(id: number, updateCategoryDto: UpdateCategoryDto) {
+  async updateCategory(id: string, updateCategoryDto: UpdateCategoryDto) {
     const category = await this.findOneCategory(id);
-    return await this.categoryRepository.update(category, updateCategoryDto);
+
+    const updatedSlug = defaultSlugify(
+      updateCategoryDto.name || category.name,
+      { lower: true },
+    );
+
+    const isSlugExist = await this.categoryRepository.findBySlug(updatedSlug);
+
+    if (isSlugExist) {
+      throw new BadRequestException('Category slug already exists');
+    }
+
+    const categoryData = {
+      ...updateCategoryDto,
+      slug: updatedSlug,
+    };
+
+    return await this.categoryRepository.update(category, categoryData);
   }
 
-  async removeCategory(id: number) {
+  async removeCategory(id: string) {
     const category = await this.findOneCategory(id);
     return await this.categoryRepository.remove(category);
   }

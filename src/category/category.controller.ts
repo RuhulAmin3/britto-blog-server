@@ -27,7 +27,7 @@ export class CategoryController {
 
   @Get(':id')
   findOneCategory(@Param('id') id: string) {
-    return this.categoryService.findOneCategory(+id);
+    return this.categoryService.findOneCategory(id);
   }
 
   @Patch(':id')
@@ -35,11 +35,11 @@ export class CategoryController {
     @Param('id') id: string,
     @Body() updateCategoryDto: UpdateCategoryDto,
   ) {
-    return this.categoryService.updateCategory(+id, updateCategoryDto);
+    return this.categoryService.updateCategory(id, updateCategoryDto);
   }
 
   @Delete(':id')
   removeCategory(@Param('id') id: string) {
-    return this.categoryService.removeCategory(+id);
+    return this.categoryService.removeCategory(id);
   }
 }
