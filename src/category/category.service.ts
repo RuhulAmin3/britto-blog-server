@@ -34,7 +34,7 @@ export class CategoryService {
       ...createCategoryDto,
       slug,
     };
-    return await this.categoryRepository.create(categoryData as any);
+    return await this.categoryRepository.create(categoryData);
   }
 
   async findAllCategories() {
